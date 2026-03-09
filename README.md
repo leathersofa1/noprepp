@@ -1,166 +1,242 @@
 # NOPREPP
 
-A multi-agent orchestration platform for non-technical individual users. It turns a plain-language request into a reviewed plan, routes work to the best-fit AI agents across multiple providers, tracks cost and confidence, and explains why each routing decision was made.
+An open-source multi-agent orchestration platform that routes tasks to the best available AI agent based on capability, cost, and speed. Built for individual users who want to leverage multiple LLM providers without managing the complexity themselves.
 
-**Version:** v0.9.24
-**Status:** Phase 2 in progress — Session 24 rule-fitness tracking + editable rule repository landed in code; Session 25 GitHub-launch prep remains  
-**Owner:** Jack
+## What It Does
 
-## Read Order
+You describe a task in plain language. NOPREPP's brain decomposes it into subtasks, ranks every available agent across three dimensions (capability, cost, speed), assigns the best-fit agent to each subtask, executes them, validates the outputs, and tracks your spend — all through a single API call or the built-in web UI.
 
-If you are an agent working in this repository, read in this order:
+**Core features:**
 
-1. `CLAUDE.md`
-2. `README.md`
-3. `docs/Handoff_Notes.md`
-4. `docs/Project_Spec.md`
-5. `docs/Roadmap.md`
-6. `docs/Work_Log.md`
-7. `docs/TDD_Protocol.md`
-8. The specific files you plan to modify
+- Agent routing across 8+ LLM providers (Anthropic, OpenAI, Google, DeepSeek, Mistral, MiniMax, and more)
+- Quality/speed/cost dial with four preset modes (budget, balanced, quality, speed) or custom weight vectors
+- Automatic fallback chains when an agent fails
+- Output validation with confidence scoring
+- Real-time cost tracking with budget enforcement
+- Explain mode that tells you why each routing decision was made
+- Editable rule system that shapes agent behavior
+- Rule fitness tracking that measures which rules correlate with success
+- User skill adaptation (beginner/intermediate/advanced)
+- Project history and artifact export
 
-`docs/Handoff_Notes.md` is the canonical first-stop handoff document.  
-`docs/Frontend_Handoff.md` is the detailed frontend appendix for Session 21 work.  
-No canonical handoff material should live under `noprepp/docs/`.
+## Quick Start
 
-## What Exists Now
-
-- FastAPI backend with auto-handoff and execution verification support
-- SQLite persistence via SQLAlchemy
-- 20 agents across 8 providers in the registry
-- Full plan/preview/execute/explain/budget/rule-learning pipeline
-- Auto-handoff endpoint with server-side planning
-- Multi-plan proposal endpoint with per-mode server-side planning variants
-- Post-task verification agent with PASS / FLAG / FAIL verdicts
-- Rule-fitness tracking with batched evaluation and SQLite persistence
-- Rule fitness inspect endpoint: `GET /api/rules/fitness`
-- Skill adaptation and learning log
-- React frontend shell served from FastAPI as extracted static assets
-- React frontend shell now uses clarification-first review, proposal selection, approved-plan execution flow, and a bundled static frontend asset
-- Frontend build pipeline now uses local `npm` + `esbuild` instead of runtime Babel/CDN React
-- Current full-suite baseline: 962 passing tests
-- Session 23 stabilization smoke coverage: targeted frontend/API slices passing
-
-## Current Product Shape
-
-Core flow:
-
-User request -> Brain planning -> Plan preview and approval -> Multi-agent execution -> Output validation and confidence scoring -> Cost tracking and savings summary -> Explain mode and project history
-
-Primary backend capabilities:
-
-- Agent ranking with quality / speed / cost weighting
-- Cross-provider fallback logic
-- Separate planning brain and execution-brain verifier path in auto-handoff
-- Multi-plan proposal generation across budget / balanced / quality / speed modes
-- Budget estimation and budget gates
-- Plan decomposition preview with risks and fallback chains
-- Explain mode for routing decisions
-- Verification annotations passed into downstream task context
-- Internet scanner and rule-learning pipeline
-- Experience-based rule generation from failures
-- User skill adaptation with beginner/intermediate/advanced guardrails
-
-## Repository Structure
-
-```text
-.
-├── CLAUDE.md
-├── README.md
-├── docs/
-│   ├── Frontend_Handoff.md
-│   ├── Frontend_Logic_Structure.md
-│   ├── Handoff_Notes.md
-│   ├── Project_Spec.md
-│   ├── Roadmap.md
-│   ├── TDD_Protocol.md
-│   └── Work_Log.md
-├── outputs/
-│   ├── marketing/
-│   ├── reports/
-│   └── research/
-└── noprepp/
-    ├── data/
-    ├── requirements.txt
-    ├── rules/
-    ├── src/
-    │   ├── backend/
-    │   └── frontend/
-    ├── tests/
-    └── venv/
-```
-
-## Key Files
-
-- `docs/Handoff_Notes.md`: canonical session handoff summary
-- `docs/Frontend_Handoff.md`: detailed Session 21 frontend build appendix
-- `docs/Frontend_Logic_Structure.md`: screen flow and UX logic
-- `docs/Project_Spec.md`: authoritative product and system specification
-- `noprepp/src/backend/app.py`: FastAPI entrypoint
-- `noprepp/src/frontend/templates/react_app.html`: thin mount shell for the current command-center frontend
-- `noprepp/src/frontend/static/app/noprepp-app.bundle.js`: bundled frontend shell served in production mode
-- `noprepp/scripts/build_frontend.mjs`: frontend build script
-
-## Agent Routing
-
-When recommending follow-up work, use a concrete route from this table instead of a generic placeholder.
-
-| Task Tag | Recommended Agent | Use When |
-|----------|-------------------|----------|
-| `CODE_GENERATION` | `Codex` | Backend/frontend implementation, refactors, endpoint wiring, dependency remediation |
-| `TESTING` | `Codex` | TDD slices, regression tests, smoke/full-suite execution |
-| `DEBUGGING` | `Codex` | Root-cause analysis, bug isolation, failure reproduction |
-| `REVIEW` | `Codex` | Code review, security audit, structural sanity pass |
-| `DOCUMENTATION` | `Claude (Cowork)` | Handoff notes, roadmap updates, workflow docs, product-facing explanation |
-| `DESIGN` | `Claude (Cowork)` | UX direction, layout logic, feature framing, frontend spec work |
-| `RESEARCH` | `Claude (Cowork)` | Competitive analysis, technical research, market/positioning scans |
-
-Preferred response format:
-
-- `[AGENT: CODE_GENERATION -> Codex]`
-- `[AGENT: DOCUMENTATION -> Claude (Cowork)]`
-
-## Running The Project
-
-Use the local virtual environment when possible.
+**Prerequisites:** Python 3.10+, Node.js 18+ (for frontend build)
 
 ```bash
-cd ~/Desktop/products/Individual\ Platform/noprepp
+# Clone the repo
+git clone https://github.com/leathersofa1/noprepp.git
+cd noprepp
 
-# install frontend build dependencies once
+# Configure API keys
+cp .env.example .env
+# Edit .env and add your API keys for the providers you want to use
+
+# Set up Python environment
+cd noprepp
+python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+
+# Build the frontend (required — the UI won't load without this)
 npm install
-
-# rebuild frontend bundle after changing static/app source files
 npm run build:frontend
 
-# smoke test
-./venv/bin/python -m pytest tests/test_smoke.py -v
-
-# full suite
-./venv/bin/python -m pytest tests/ -v
-
-# run backend
-./venv/bin/uvicorn src.backend.app:app --reload
+# Run the server
+uvicorn src.backend.app:app --reload
 ```
 
-App URL:
+Open `http://127.0.0.1:8000/` in your browser. Interactive API documentation is available at `http://127.0.0.1:8000/docs` (Swagger UI) — you can test every endpoint directly from the browser.
 
-- `http://127.0.0.1:8000/` -> current command-center shell
-- `http://127.0.0.1:8000/classic` -> legacy HTML UI
+## Frontend
 
-## Session 21
+NOPREPP includes a React-based web UI served directly by the FastAPI backend. The frontend source lives in `noprepp/src/frontend/` as JSX files and CSS. It is not a separate app or a separate server — FastAPI serves the compiled bundle as a static asset alongside the API.
 
-Session 21 is complete.
+**What the build step does:** The `npm run build:frontend` command runs esbuild, which compiles the JSX source files into a single `noprepp-app.bundle.js` file. This takes a few seconds. The compiled bundle is gitignored (it's a build artifact), so you must run this step after cloning. If you skip it, the UI page will be blank.
 
-The implementation inputs are:
+**What the UI provides:** The web interface is a single-page command center with the following screens:
 
-- `docs/Handoff_Notes.md`
-- `docs/Frontend_Handoff.md`
-- `docs/Frontend_Logic_Structure.md`
+- **Main workspace** — submit requests, review the brain's task decomposition, select from multiple plan proposals (budget/balanced/quality/speed), approve and execute, and view results with verification status and confidence scores.
+- **Cost workspace** — real-time budget tracking, cost estimates before execution, and spending breakdown by agent and task.
+- **Explain workspace** — plain-language explanations of why each agent was selected, with the weight vectors and dimension scores shown.
+- **Task repository** — read-only execution history for the current project, showing tasks, outputs, and costs from the active session. (Backend-persisted cross-session history is planned for a future release.)
+- **Settings drawer** — configure the quality/speed/cost dial, toggle rule fitness tracking (AUTO/ON/OFF), and manage agent registry visibility.
+- **Onboarding and calibration** — skill-level assessment that adjusts how the system communicates with you (beginner/intermediate/advanced).
 
-The current frontend now mounts from `react_app.html` and loads extracted assets from `src/frontend/static/app/`.
-The active shell includes header-level help links, clarification-first proposal review, review-step budget controls, relevant-project scanning, approved-plan execution, verification visibility, and a read-only execution-history repository until memory-backed navigation exists.
+The UI is fully functional but intentionally minimal — it's a command center for orchestration, not a chat interface.
 
-## Next Step
+**Rebuilding after changes:** If you edit any `.jsx` file in `src/frontend/static/app/`, run `npm run build:frontend` again to recompile. The `--reload` flag on uvicorn will pick up backend changes automatically, but frontend changes require a rebuild.
 
-Session 24 remainder: editable rule repository + per-rule enable/disable controls, then Session 25 GitHub launch prep.
+## API Keys (BYOK)
+
+NOPREPP uses a Bring Your Own Key model. You only need keys for the providers you want to use. See `.env.example` for the full list of supported providers. Agents whose provider key is missing will be skipped during routing.
+
+## Project Structure
+
+```
+noprepp/
+├── .env.example          # API key template
+├── .gitignore
+├── LICENSE               # MIT
+├── README.md             # This file
+├── docs/
+│   ├── How_Routing_Works.md   # How the ranking engine selects agents
+│   └── Adding_Agents.md       # How to add, update, and remove agents
+└── noprepp/              # The engine
+    ├── data/
+    │   └── agent_registry.json  # 20 pre-configured agents
+    ├── rules/                   # Editable rule files (see rules/README.md)
+    ├── src/
+    │   ├── backend/             # FastAPI app + all modules
+    │   │   ├── app.py           # Main entrypoint and all API routes
+    │   │   └── modules/         # Agent registry, context loader, brain, etc.
+    │   └── frontend/            # React UI
+    │       ├── templates/       # HTML shells (react_app.html, calibration, etc.)
+    │       └── static/app/      # JSX source + CSS (bundle built from here)
+    ├── scripts/
+    │   ├── build_frontend.mjs   # esbuild config for frontend compilation
+    │   └── create_distribution.py
+    ├── tests/                   # Full test suite (~960+ tests)
+    ├── requirements.txt         # Python dependencies
+    └── package.json             # Node dependencies (React, esbuild)
+```
+
+## Key Endpoints
+
+**Task execution:**
+- `POST /api/execute` — submit a parsed plan for multi-agent execution
+- `POST /api/auto` — end-to-end auto-handoff (plan + execute in one call)
+- `POST /api/auto/plans` — generate multiple plan proposals across constraint modes
+
+**Agent management:**
+- `GET /api/agents` — list all agents in the registry
+- `POST /api/agents` — add a new agent
+- `PUT /api/agents/{agent_id}` — update an existing agent
+- `DELETE /api/agents/{agent_id}` — remove an agent
+- `GET /api/agents/rank?task_type=code_generation&mode=quality` — rank agents for a task type
+
+**Planning and explanation:**
+- `POST /api/brain/parse` — parse a natural-language request into a plan
+- `POST /api/brain/plan` — full brain planning with decomposition
+- `POST /api/plan/preview` — preview a plan with risk analysis and fallback chains
+- `POST /api/plan/approve` — approve a previewed plan for execution
+- `POST /api/explain/ranking` — plain-language explanation of a routing decision
+- `POST /api/explain/plan` — explain a full plan's routing choices
+- `POST /api/budget/estimate` — estimate cost before executing
+
+**Projects and history:**
+- `POST /api/projects` — create a project
+- `GET /api/projects/{project_id}` — get project details
+- `GET /api/projects/{project_id}/history` — view execution history
+- `GET /api/projects/{project_id}/export` — download project artifacts as a ZIP
+- `GET /api/projects/{project_id}/dial` — get project's constraint mode
+- `PUT /api/projects/{project_id}/dial` — set project's constraint mode
+
+**Rules:**
+- `GET /api/rules/list` — list all rule files with enable/disable state
+- `PUT /api/rules/{rule_id}/toggle` — enable or disable a rule
+- `GET /api/rules/fitness` — view rule fitness scores
+- `POST /api/rules/learn` — trigger rule learning from execution outcomes
+- `POST /api/rules/approve` — approve a learned rule
+
+**Users and skill adaptation:**
+- `POST /api/users` — create a user
+- `GET /api/users/{user_id}` — get user profile
+- `POST /api/users/{user_id}/calibrate` — submit calibration answers
+- `GET /api/users/{user_id}/progression` — view skill level progression
+
+**System:**
+- `GET /api/health` — health check (returns server status and version)
+- `GET /docs` — interactive API documentation (Swagger UI)
+
+## Documentation
+
+- [How Routing Works](docs/How_Routing_Works.md) — the ranking engine, weight vectors, constraint modes, and the full routing pipeline
+- [Adding Agents](docs/Adding_Agents.md) — how to add, update, and remove agents via API or JSON, with examples including local models
+- [Rules README](noprepp/rules/README.md) — the tiered rule system, how to edit rules, and rule fitness tracking
+
+## Running Tests
+
+```bash
+cd noprepp
+source venv/bin/activate
+
+# Full suite
+python -m pytest tests/ -v
+
+# Smoke test only
+python -m pytest tests/test_smoke.py -v
+```
+
+Note: 17 frontend tests require the compiled bundle to exist. If you haven't run `npm run build:frontend`, these tests will be skipped automatically. All other tests run without the frontend build step.
+
+## Common Operations (curl examples)
+
+Create a project, submit a request, and check results — all from the terminal:
+
+```bash
+# Create a project
+curl -X POST http://127.0.0.1:8000/api/projects \
+  -H "Content-Type: application/json" \
+  -d '{"name": "my-first-project", "description": "Testing NOPREPP"}'
+
+# Generate plan proposals across all constraint modes (budget/balanced/quality/speed)
+curl -X POST http://127.0.0.1:8000/api/auto/plans \
+  -H "Content-Type: application/json" \
+  -d '{"project_id": 1, "user_request": "Write a Python script that fetches weather data from an API"}'
+
+# End-to-end auto-handoff (plan + execute in one call)
+curl -X POST http://127.0.0.1:8000/api/auto \
+  -H "Content-Type: application/json" \
+  -d '{"project_id": 1, "user_request": "Write unit tests for a calculator module", "mode": "balanced"}'
+
+# Rank agents for a task type
+curl "http://127.0.0.1:8000/api/agents/rank?task_type=code_generation&mode=quality"
+
+# Get a plain-language explanation of why an agent was selected
+curl -X POST http://127.0.0.1:8000/api/explain/ranking \
+  -H "Content-Type: application/json" \
+  -d '{"task_type": "code_generation", "mode": "balanced"}'
+
+# Estimate cost before executing
+curl -X POST http://127.0.0.1:8000/api/budget/estimate \
+  -H "Content-Type: application/json" \
+  -d '{"project_id": 1, "tasks": [{"task_type": "code_generation", "description": "Build a REST API"}]}'
+```
+
+You can also explore every endpoint interactively at `http://127.0.0.1:8000/docs`.
+
+## Clearing Session State
+
+The web UI stores session data (active project, user ID, skill level, budget cap) in your browser's localStorage. If you want to start completely fresh:
+
+- **New project only:** Click the "New Build" button in the UI. This clears the current project and its history while keeping your user profile.
+- **Full reset:** Open your browser's developer tools (F12), go to the Console tab, and run:
+  ```js
+  localStorage.clear();
+  location.reload();
+  ```
+  This removes all NOPREPP state and returns the UI to the onboarding screen.
+
+The localStorage keys used are: `noprepp_user_id`, `noprepp_project_id`, `noprepp_project_name`, `noprepp_budget_cap`, `noprepp_skill_level`. You can also remove them individually if needed.
+
+## How Routing Works (Summary)
+
+Each agent is scored on three dimensions: capability (how good is it at this task type), cost (how cheap is it), and speed (how fast is it). A weight vector controls the tradeoff. The default "balanced" mode weights capability at 50%, cost at 30%, speed at 20%. Switch to "budget" mode to favor cheap agents, "quality" mode to favor the most capable, or "speed" mode to favor the fastest. See [docs/How_Routing_Works.md](docs/How_Routing_Works.md) for the full explanation.
+
+## Adding Your Own Agents
+
+NOPREPP ships with 20 agents across 8 providers, but you can add any model that exposes an API. See [docs/Adding_Agents.md](docs/Adding_Agents.md) for the full guide, including examples for fine-tuned models and locally-hosted models.
+
+## Troubleshooting
+
+**`pip install` fails with "Failed building wheel for pydantic_core":** Upgrade pip first (`pip install --upgrade pip`). pydantic v2 ships pre-built wheels for Python 3.10-3.13 on most platforms, but an outdated pip may try to compile from source (which requires a Rust toolchain). Upgrading pip resolves this in most cases.
+
+**Frontend page is blank after starting the server:** You need to build the frontend bundle first. Run `npm install && npm run build:frontend` from the `noprepp/` directory, then refresh the page.
+
+**macOS: `python` command not found:** macOS ships with `python3`, not `python`. Use `python3` in all commands (e.g., `python3 -m venv venv`).
+
+## License
+
+MIT — see [LICENSE](LICENSE).

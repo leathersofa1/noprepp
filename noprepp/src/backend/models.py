@@ -1,7 +1,7 @@
 """
 NOPREPP — SQLAlchemy Models
 
-Database tables matching Project_Spec Section 5 data model.
+Database models for the NOPREPP persistence layer.
 """
 
 import uuid

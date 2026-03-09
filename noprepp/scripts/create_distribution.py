@@ -262,7 +262,7 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Create clean NOPREPP GitHub distribution copy.")
     parser.add_argument(
         "--target",
-        default=str(Path("~/Desktop/products/github/noprepp").expanduser()),
+        default=str(Path("~/Desktop/noprepp-dist").expanduser()),
         help="Target directory for the distribution copy.",
     )
     parser.add_argument(

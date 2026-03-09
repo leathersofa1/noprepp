@@ -2,7 +2,7 @@
 NOPREPP — Pydantic Schemas
 
 Request/response validation models for the FastAPI layer.
-Matches Project_Spec Section 5 data model.
+Validation models for the NOPREPP API layer.
 """
 
 from datetime import datetime

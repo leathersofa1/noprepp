@@ -121,9 +121,6 @@ class TestConfig:
 class TestFileStructure:
     """Expected project structure exists."""
 
-    def test_claude_md_exists(self):
-        assert os.path.exists(os.path.join(REPO_ROOT, "CLAUDE.md"))
-
     def test_readme_exists(self):
         assert os.path.exists(os.path.join(REPO_ROOT, "README.md"))
 

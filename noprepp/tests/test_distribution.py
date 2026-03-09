@@ -10,6 +10,7 @@ from scripts.create_distribution import (
     create_distribution_copy,
     ignore_runtime_artifacts,
     sanitize_hardcoded_paths,
+    USER_HOME_MARKER,
 )
 
 
@@ -142,12 +143,12 @@ def test_path_sanitizer_finds_hardcoded_paths():
     with tempfile.TemporaryDirectory() as tmpdir:
         target = Path(tmpdir)
         text_file = target / "sample.py"
-        text_file.write_text('ROOT = "~/Desktop/foo"\n', encoding="utf-8")
+        text_file.write_text(f'ROOT = "{USER_HOME_MARKER}example/Desktop/foo"\n', encoding="utf-8")
         replacements = sanitize_hardcoded_paths(target)
         assert len(replacements) == 1
         updated = text_file.read_text(encoding="utf-8")
-        assert "~/" not in updated
-        assert "~/" in updated
+        assert USER_HOME_MARKER not in updated
+        assert "~/Desktop/foo" in updated
 
 
 def test_path_sanitizer_handles_clean_files():

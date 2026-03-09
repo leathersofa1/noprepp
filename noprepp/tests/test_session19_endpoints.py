@@ -4,6 +4,9 @@ Tests for Session 19 endpoints: experience-based rule generation + React SPA.
 Uses in-memory SQLite with TestClient.
 """
 
+import os
+from pathlib import Path
+
 import pytest
 import warnings
 from fastapi.testclient import TestClient
@@ -44,6 +47,10 @@ def setup_db():
 client = TestClient(app)
 
 
+_BUNDLE_PATH = Path(__file__).resolve().parent.parent / "src" / "frontend" / "static" / "app" / "noprepp-app.bundle.js"
+_BUNDLE_EXISTS = _BUNDLE_PATH.exists()
+
+
 def get_frontend_shell_bundle():
     bundle = client.get("/static/app/noprepp-app.bundle.js")
     assert bundle.status_code == 200
@@ -52,6 +59,7 @@ def get_frontend_shell_bundle():
 
 # ── TestReactSPA ──
 
+@pytest.mark.skipif(not _BUNDLE_EXISTS, reason="Frontend bundle not built — run 'npm run build:frontend' first")
 class TestReactSPA:
     """Test that the React SPA is served."""
 
