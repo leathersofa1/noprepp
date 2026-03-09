@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOPREPP - Profile Recalibration</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(15,108,109,0.10), transparent 24%),
+        radial-gradient(circle at top right, rgba(207,122,79,0.10), transparent 24%),
+        linear-gradient(180deg, #f7f3ea 0%, #efe8db 100%);
+      color: #1f2d33;
+      font-family: "Manrope", "Avenir Next", sans-serif;
+    }
+
+    .calibration-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 22px 40px;
+    }
+
+    .calibration-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand-block {
+      display: grid;
+      gap: 8px;
+    }
+
+    .brand-kicker {
+      color: #0f6c6d;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1;
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      color: #5f6d73;
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 760px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .action-link,
+    .option-btn {
+      appearance: none;
+      border: 1px solid rgba(31, 45, 51, 0.10);
+      background: rgba(255, 253, 248, 0.92);
+      color: #1f2d33;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .action-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .action-link.primary {
+      background: #17323d;
+      color: #f7f4ed;
+      border-color: transparent;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 18px;
+    }
+
+    .surface {
+      border-radius: 28px;
+      border: 1px solid rgba(31, 45, 51, 0.08);
+      background: rgba(255, 253, 248, 0.92);
+      box-shadow: 0 18px 40px rgba(36, 45, 49, 0.08);
+      padding: 22px;
+    }
+
+    .surface h2,
+    .surface h3 {
+      margin: 0 0 12px;
+      color: #1f2d33;
+    }
+
+    .surface h2 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 28px;
+      line-height: 1.1;
+    }
+
+    .surface p {
+      margin: 0;
+      color: #5f6d73;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .status-stack {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .status-card,
+    .question-card,
+    .result-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(244, 239, 228, 0.76);
+      border: 1px solid rgba(31, 45, 51, 0.06);
+    }
+
+    .status-card strong,
+    .question-card strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #1f2d33;
+      font-size: 14px;
+    }
+
+    .progress {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #0f6c6d;
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      color: #1f2d33;
+      font-size: 18px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .code-block {
+      padding: 14px;
+      border-radius: 16px;
+      background: #f8f5ed;
+      color: #415159;
+      font-family: "SF Mono", "Cascadia Code", monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      margin-bottom: 16px;
+      white-space: pre-wrap;
+    }
+
+    .option-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      border-radius: 18px;
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .option-btn:hover,
+    .option-btn.selected,
+    .action-link:hover {
+      transform: translateY(-1px);
+      border-color: rgba(15, 108, 109, 0.26);
+      background: rgba(15, 108, 109, 0.08);
+    }
+
+    .result-card {
+      text-align: center;
+    }
+
+    .result-level {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 40px;
+      margin: 12px 0;
+      text-transform: capitalize;
+      color: #17323d;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .layout-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .calibration-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="calibration-shell">
+    <div class="calibration-header">
+      <div class="brand-block">
+        <div class="brand-kicker">noprepp</div>
+        <h1 class="brand-title">Profile recalibration</h1>
+        <p class="brand-subtitle">
+          Three quick questions reset how much explanation, confirmation, and terminology the workspace should use. You can recalibrate anytime without changing the actual project logic.
+        </p>
+      </div>
+      <div class="header-actions">
+        <a href="/onboarding" class="action-link">Open guide</a>
+        <a href="/" class="action-link primary">Return to workspace</a>
+      </div>
+    </div>
+
+    <div class="layout-grid">
+      <div class="surface">
+        <h2>What this changes</h2>
+        <p>
+          Recalibration tunes how NOPREPP speaks to you. It does not change your product request, routing rules, or execution logic. It changes the amount of explanation, warning detail, and technical language around the work.
+        </p>
+        <div class="status-stack">
+          <div class="status-card">
+            <strong>Beginner</strong>
+            <span>More guidance, more confirmation, less jargon.</span>
+          </div>
+          <div class="status-card">
+            <strong>Intermediate</strong>
+            <span>Balanced explanations with lighter confirmation.</span>
+          </div>
+          <div class="status-card">
+            <strong>Advanced</strong>
+            <span>Concise explanations and technical language where useful.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface">
+        <div id="questionsContainer"></div>
+        <div id="resultContainer" class="hidden">
+          <div class="result-card">
+            <div class="progress">Updated profile</div>
+            <div class="result-level" id="resultLevel"></div>
+            <p id="resultDetail"></p>
+            <div class="header-actions" style="justify-content:center; margin-top:18px;">
+              <a href="/onboarding" class="action-link">Review guide</a>
+              <a href="/" class="action-link primary">Continue in workspace</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+const questions = {{ questions | tojson }};
+let answers = {};
+let currentQ = 0;
+
+function render() {
+  const container = document.getElementById('questionsContainer');
+  if (currentQ >= questions.length) {
+    container.classList.add('hidden');
+    showResult();
+    return;
+  }
+
+  const q = questions[currentQ];
+  let html = `
+    <div class="progress">Question ${currentQ + 1} of ${questions.length}</div>
+    <div class="question-card">
+      <div class="question-text">${q.question}</div>
+  `;
+
+  if (q.code_snippet) {
+    html += `<div class="code-block">${q.code_snippet}</div>`;
+  }
+
+  html += '<div class="option-list">';
+  q.options.forEach(opt => {
+    html += `
+      <button class="option-btn" onclick="selectAnswer(${q.id}, '${opt.value}')">
+        ${opt.label}
+      </button>
+    `;
+  });
+  html += '</div></div>';
+
+  container.innerHTML = html;
+}
+
+function selectAnswer(questionId, value) {
+  answers[questionId] = value;
+  currentQ++;
+  render();
+}
+
+function showResult() {
+  const levels = Object.values(answers);
+  const counts = {beginner: 0, intermediate: 0, advanced: 0};
+  levels.forEach(level => counts[level]++);
+
+  let composite;
+  if (counts.advanced >= 2) composite = 'advanced';
+  else if (counts.beginner >= 2) composite = 'beginner';
+  else if (counts.intermediate >= 2) composite = 'intermediate';
+  else composite = 'intermediate';
+
+  const descriptions = {
+    beginner: 'NOPREPP will slow down explanations, translate jargon, and keep more checkpoints visible.',
+    intermediate: 'NOPREPP will keep a balanced level of explanation with lighter confirmation steps.',
+    advanced: 'NOPREPP will keep explanations concise and assume more technical fluency.',
+  };
+
+  document.getElementById('resultLevel').textContent = composite;
+  document.getElementById('resultDetail').textContent = descriptions[composite];
+  document.getElementById('resultContainer').classList.remove('hidden');
+
+  localStorage.setItem('noprepp_skill_level', composite);
+  localStorage.setItem('noprepp_skill_dimensions', JSON.stringify(answers));
+}
+
+render();
+  </script>
+</body>
+</html>

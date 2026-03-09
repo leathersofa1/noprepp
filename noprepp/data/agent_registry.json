@@ -1,0 +1,622 @@
+[
+  {
+    "agent_id": "claude-opus-4-6",
+    "display_name": "Claude Opus 4.6",
+    "provider": "anthropic",
+    "model_id": "claude-opus-4-6-20251101",
+    "context_window": 200000,
+    "max_output": 32000,
+    "latency_estimate_ms": 8000,
+    "pricing": {
+      "input_per_million": 5.0,
+      "output_per_million": 25.0
+    },
+    "capabilities": {
+      "code_generation": 0.95,
+      "debugging": 0.95,
+      "testing": 0.85,
+      "documentation": 0.90,
+      "architecture": 0.95,
+      "frontend": 0.80,
+      "backend": 0.90,
+      "design": 0.70,
+      "review": 0.95,
+      "refactoring": 0.85,
+      "algorithm": 0.90
+    },
+    "agentic": true,
+    "status": "available",
+    "fallback_agent": "claude-sonnet-4-5",
+    "manual_handoff_url": "https://claude.ai",
+    "manual_handoff_name": "Claude (claude.ai)"
+  },
+  {
+    "agent_id": "claude-sonnet-4-6",
+    "display_name": "Claude Sonnet 4.6",
+    "provider": "anthropic",
+    "model_id": "claude-sonnet-4-6-20260217",
+    "context_window": 200000,
+    "max_output": 64000,
+    "latency_estimate_ms": 4000,
+    "pricing": {
+      "input_per_million": 3.0,
+      "output_per_million": 15.0
+    },
+    "capabilities": {
+      "code_generation": 0.88,
+      "debugging": 0.83,
+      "testing": 0.85,
+      "documentation": 0.90,
+      "architecture": 0.82,
+      "frontend": 0.78,
+      "backend": 0.87,
+      "design": 0.68,
+      "review": 0.87,
+      "refactoring": 0.82,
+      "algorithm": 0.78
+    },
+    "agentic": true,
+    "status": "available",
+    "fallback_agent": "claude-sonnet-4-5",
+    "manual_handoff_url": "https://claude.ai",
+    "manual_handoff_name": "Claude (claude.ai)"
+  },
+  {
+    "agent_id": "claude-sonnet-4-5",
+    "display_name": "Claude Sonnet 4.5",
+    "provider": "anthropic",
+    "model_id": "claude-sonnet-4-5-20250929",
+    "context_window": 200000,
+    "max_output": 64000,
+    "latency_estimate_ms": 4000,
+    "pricing": {
+      "input_per_million": 3.0,
+      "output_per_million": 15.0
+    },
+    "capabilities": {
+      "code_generation": 0.85,
+      "debugging": 0.80,
+      "testing": 0.85,
+      "documentation": 0.90,
+      "architecture": 0.80,
+      "frontend": 0.75,
+      "backend": 0.85,
+      "design": 0.65,
+      "review": 0.85,
+      "refactoring": 0.80,
+      "algorithm": 0.75
+    },
+    "agentic": true,
+    "status": "available",
+    "fallback_agent": "gpt-5-2",
+    "manual_handoff_url": "https://claude.ai",
+    "manual_handoff_name": "Claude (claude.ai)"
+  },
+  {
+    "agent_id": "claude-haiku-4-5",
+    "display_name": "Claude Haiku 4.5",
+    "provider": "anthropic",
+    "model_id": "claude-haiku-4-5-20251001",
+    "context_window": 200000,
+    "max_output": 64000,
+    "latency_estimate_ms": 1500,
+    "pricing": {
+      "input_per_million": 1.0,
+      "output_per_million": 5.0
+    },
+    "capabilities": {
+      "code_generation": 0.70,
+      "debugging": 0.65,
+      "testing": 0.70,
+      "documentation": 0.75,
+      "architecture": 0.55,
+      "frontend": 0.65,
+      "backend": 0.70,
+      "design": 0.50,
+      "review": 0.65,
+      "refactoring": 0.65,
+      "algorithm": 0.55
+    },
+    "agentic": false,
+    "status": "available",
+    "fallback_agent": "deepseek-v3-2",
+    "manual_handoff_url": "https://claude.ai",
+    "manual_handoff_name": "Claude (claude.ai) — select Haiku"
+  },
+  {
+    "agent_id": "gpt-5-2",
+    "display_name": "GPT-5.2",
+    "provider": "openai",
+    "model_id": "gpt-5.2",
+    "context_window": 400000,
+    "max_output": 128000,
+    "latency_estimate_ms": 4500,
+    "pricing": {
+      "input_per_million": 1.75,
+      "output_per_million": 14.0
+    },
+    "capabilities": {
+      "code_generation": 0.85,
+      "debugging": 0.75,
+      "testing": 0.75,
+      "documentation": 0.80,
+      "architecture": 0.75,
+      "frontend": 0.80,
+      "backend": 0.85,
+      "design": 0.65,
+      "review": 0.80,
+      "refactoring": 0.75,
+      "algorithm": 0.70
+    },
+    "agentic": true,
+    "status": "available",
+    "fallback_agent": "gemini-3-1-pro",
+    "manual_handoff_url": "https://chatgpt.com",
+    "manual_handoff_name": "ChatGPT (chatgpt.com)"
+  },
+  {
+    "agent_id": "gpt-5-2-thinking",
+    "display_name": "GPT-5.2 Thinking",
+    "provider": "openai",
+    "model_id": "gpt-5.2-thinking",
+    "context_window": 400000,
+    "max_output": 128000,
+    "latency_estimate_ms": 10000,
+    "pricing": {
+      "input_per_million": 1.75,
+      "output_per_million": 14.0
+    },
+    "capabilities": {
+      "code_generation": 0.80,
+      "debugging": 0.85,
+      "testing": 0.75,
+      "documentation": 0.70,
+      "architecture": 0.90,
+      "frontend": 0.65,
+      "backend": 0.80,
+      "design": 0.55,
+      "review": 0.90,
+      "refactoring": 0.75,
+      "algorithm": 0.95
+    },
+    "agentic": false,
+    "status": "available",
+    "fallback_agent": "gpt-5-2",
+    "manual_handoff_url": "https://chatgpt.com",
+    "manual_handoff_name": "ChatGPT (chatgpt.com) — select GPT-5.2 with thinking"
+  },
+  {
+    "agent_id": "gpt-5-2-codex",
+    "display_name": "GPT-5.2 Codex",
+    "provider": "openai",
+    "model_id": "gpt-5.2-codex",
+    "context_window": 400000,
+    "max_output": 128000,
+    "latency_estimate_ms": 3000,
+    "pricing": {
+      "input_per_million": 1.25,
+      "output_per_million": 10.0
+    },
+    "capabilities": {
+      "code_generation": 0.95,
+      "debugging": 0.90,
+      "testing": 0.85,
+      "documentation": 0.70,
+      "architecture": 0.80,
+      "frontend": 0.85,
+      "backend": 0.95,
+      "design": 0.50,
+      "review": 0.85,
+      "refactoring": 0.90,
+      "algorithm": 0.80
+    },
+    "agentic": true,
+    "status": "available",
+    "fallback_agent": "gpt-5-2",
+    "manual_handoff_url": "https://chatgpt.com",
+    "manual_handoff_name": "ChatGPT Codex (chatgpt.com) — select Codex"
+  },
+  {
+    "agent_id": "gpt-5-4",
+    "display_name": "GPT-5.4",
+    "provider": "openai",
+    "model_id": "gpt-5.4",
+    "context_window": 1050000,
+    "max_output": 128000,
+    "latency_estimate_ms": 5000,
+    "pricing": {
+      "input_per_million": 2.50,
+      "output_per_million": 15.0
+    },
+    "capabilities": {
+      "code_generation": 0.90,
+      "debugging": 0.82,
+      "testing": 0.80,
+      "documentation": 0.85,
+      "architecture": 0.82,
+      "frontend": 0.82,
+      "backend": 0.88,
+      "design": 0.68,
+      "review": 0.85,
+      "refactoring": 0.80,
+      "algorithm": 0.78
+    },
+    "agentic": true,
+    "status": "available",
+    "fallback_agent": "gpt-5-2",
+    "manual_handoff_url": "https://chatgpt.com",
+    "manual_handoff_name": "ChatGPT (chatgpt.com)"
+  },
+  {
+    "agent_id": "gpt-5-4-pro",
+    "display_name": "GPT-5.4 Pro",
+    "provider": "openai",
+    "model_id": "gpt-5.4-pro",
+    "context_window": 1050000,
+    "max_output": 128000,
+    "latency_estimate_ms": 12000,
+    "pricing": {
+      "input_per_million": 30.0,
+      "output_per_million": 180.0
+    },
+    "capabilities": {
+      "code_generation": 0.93,
+      "debugging": 0.90,
+      "testing": 0.85,
+      "documentation": 0.88,
+      "architecture": 0.92,
+      "frontend": 0.85,
+      "backend": 0.92,
+      "design": 0.72,
+      "review": 0.93,
+      "refactoring": 0.85,
+      "algorithm": 0.90
+    },
+    "agentic": true,
+    "status": "available",
+    "fallback_agent": "gpt-5-4",
+    "manual_handoff_url": "https://chatgpt.com",
+    "manual_handoff_name": "ChatGPT (chatgpt.com)"
+  },
+  {
+    "agent_id": "gemini-3-1-pro",
+    "display_name": "Gemini 3.1 Pro",
+    "provider": "google",
+    "model_id": "gemini-3.1-pro",
+    "context_window": 1000000,
+    "max_output": 65536,
+    "latency_estimate_ms": 3500,
+    "pricing": {
+      "input_per_million": 2.0,
+      "output_per_million": 12.0
+    },
+    "capabilities": {
+      "code_generation": 0.80,
+      "debugging": 0.75,
+      "testing": 0.75,
+      "documentation": 0.80,
+      "architecture": 0.75,
+      "frontend": 0.80,
+      "backend": 0.80,
+      "design": 0.75,
+      "review": 0.75,
+      "refactoring": 0.75,
+      "algorithm": 0.70
+    },
+    "agentic": true,
+    "status": "available",
+    "fallback_agent": "deepseek-v3-2",
+    "manual_handoff_url": "https://gemini.google.com",
+    "manual_handoff_name": "Gemini (gemini.google.com)"
+  },
+  {
+    "agent_id": "deepseek-v3-2",
+    "display_name": "DeepSeek V3.2",
+    "provider": "deepseek",
+    "model_id": "deepseek-chat",
+    "context_window": 128000,
+    "max_output": 8192,
+    "latency_estimate_ms": 2000,
+    "pricing": {
+      "input_per_million": 0.28,
+      "output_per_million": 0.42
+    },
+    "capabilities": {
+      "code_generation": 0.75,
+      "debugging": 0.60,
+      "testing": 0.65,
+      "documentation": 0.70,
+      "architecture": 0.55,
+      "frontend": 0.70,
+      "backend": 0.75,
+      "design": 0.50,
+      "review": 0.60,
+      "refactoring": 0.70,
+      "algorithm": 0.65
+    },
+    "agentic": false,
+    "status": "available",
+    "fallback_agent": "mistral-codestral",
+    "manual_handoff_url": "https://chat.deepseek.com",
+    "manual_handoff_name": "DeepSeek (chat.deepseek.com)"
+  },
+  {
+    "agent_id": "mistral-codestral",
+    "display_name": "Mistral Codestral",
+    "provider": "mistral",
+    "model_id": "codestral-latest",
+    "context_window": 256000,
+    "max_output": 4096,
+    "latency_estimate_ms": 2000,
+    "pricing": {
+      "input_per_million": 0.30,
+      "output_per_million": 0.90
+    },
+    "capabilities": {
+      "code_generation": 0.75,
+      "debugging": 0.60,
+      "testing": 0.60,
+      "documentation": 0.60,
+      "architecture": 0.55,
+      "frontend": 0.65,
+      "backend": 0.70,
+      "design": 0.45,
+      "review": 0.60,
+      "refactoring": 0.80,
+      "algorithm": 0.55
+    },
+    "agentic": false,
+    "status": "available",
+    "fallback_agent": "deepseek-v3-2",
+    "manual_handoff_url": "https://chat.mistral.ai",
+    "manual_handoff_name": "Mistral (chat.mistral.ai)"
+  },
+  {
+    "agent_id": "minimax-m2-5",
+    "display_name": "MiniMax M2.5",
+    "provider": "minimax",
+    "model_id": "minimax-m2.5",
+    "context_window": 205000,
+    "max_output": 8192,
+    "latency_estimate_ms": 3000,
+    "pricing": {
+      "input_per_million": 0.30,
+      "output_per_million": 1.20
+    },
+    "capabilities": {
+      "code_generation": 0.80,
+      "debugging": 0.70,
+      "testing": 0.70,
+      "documentation": 0.65,
+      "architecture": 0.60,
+      "frontend": 0.65,
+      "backend": 0.75,
+      "design": 0.50,
+      "review": 0.65,
+      "refactoring": 0.70,
+      "algorithm": 0.60
+    },
+    "agentic": false,
+    "status": "available",
+    "fallback_agent": "deepseek-v3-2",
+    "manual_handoff_url": null,
+    "manual_handoff_name": null
+  },
+  {
+    "agent_id": "gemini-2-5-flash",
+    "display_name": "Gemini 2.5 Flash",
+    "provider": "google",
+    "model_id": "gemini-2.5-flash",
+    "context_window": 1048576,
+    "max_output": 65536,
+    "latency_estimate_ms": 1500,
+    "pricing": {
+      "input_per_million": 0.30,
+      "output_per_million": 2.50
+    },
+    "capabilities": {
+      "code_generation": 0.72,
+      "debugging": 0.65,
+      "testing": 0.68,
+      "documentation": 0.75,
+      "architecture": 0.60,
+      "frontend": 0.70,
+      "backend": 0.72,
+      "design": 0.60,
+      "review": 0.65,
+      "refactoring": 0.68,
+      "algorithm": 0.60
+    },
+    "agentic": false,
+    "status": "available",
+    "fallback_agent": "gemini-3-1-pro",
+    "manual_handoff_url": "https://aistudio.google.com",
+    "manual_handoff_name": "Google AI Studio (aistudio.google.com)"
+  },
+  {
+    "agent_id": "grok-4-1-fast",
+    "display_name": "Grok 4.1 Fast",
+    "provider": "xai",
+    "model_id": "grok-4-1-fast-non-reasoning",
+    "context_window": 2000000,
+    "max_output": 16384,
+    "latency_estimate_ms": 2000,
+    "pricing": {
+      "input_per_million": 0.20,
+      "output_per_million": 0.50
+    },
+    "capabilities": {
+      "code_generation": 0.75,
+      "debugging": 0.65,
+      "testing": 0.65,
+      "documentation": 0.70,
+      "architecture": 0.60,
+      "frontend": 0.68,
+      "backend": 0.72,
+      "design": 0.55,
+      "review": 0.65,
+      "refactoring": 0.68,
+      "algorithm": 0.62
+    },
+    "agentic": false,
+    "status": "available",
+    "fallback_agent": "deepseek-v3-2",
+    "manual_handoff_url": "https://grok.com",
+    "manual_handoff_name": "Grok (grok.com)"
+  },
+  {
+    "agent_id": "grok-code-fast",
+    "display_name": "Grok Code Fast",
+    "provider": "xai",
+    "model_id": "grok-code-fast-1",
+    "context_window": 256000,
+    "max_output": 16384,
+    "latency_estimate_ms": 1800,
+    "pricing": {
+      "input_per_million": 0.20,
+      "output_per_million": 1.50
+    },
+    "capabilities": {
+      "code_generation": 0.82,
+      "debugging": 0.75,
+      "testing": 0.72,
+      "documentation": 0.60,
+      "architecture": 0.65,
+      "frontend": 0.75,
+      "backend": 0.80,
+      "design": 0.45,
+      "review": 0.72,
+      "refactoring": 0.78,
+      "algorithm": 0.68
+    },
+    "agentic": false,
+    "status": "available",
+    "fallback_agent": "grok-4-1-fast",
+    "manual_handoff_url": "https://grok.com",
+    "manual_handoff_name": "Grok (grok.com)"
+  },
+  {
+    "agent_id": "llama-4-scout",
+    "display_name": "Llama 4 Scout",
+    "provider": "groq",
+    "model_id": "meta-llama/llama-4-scout-17b-16e-instruct",
+    "context_window": 128000,
+    "max_output": 8192,
+    "latency_estimate_ms": 800,
+    "pricing": {
+      "input_per_million": 0.11,
+      "output_per_million": 0.34
+    },
+    "capabilities": {
+      "code_generation": 0.68,
+      "debugging": 0.58,
+      "testing": 0.60,
+      "documentation": 0.65,
+      "architecture": 0.50,
+      "frontend": 0.62,
+      "backend": 0.68,
+      "design": 0.48,
+      "review": 0.55,
+      "refactoring": 0.62,
+      "algorithm": 0.55
+    },
+    "agentic": false,
+    "status": "available",
+    "fallback_agent": "qwen3-32b",
+    "manual_handoff_url": "https://console.groq.com",
+    "manual_handoff_name": "Groq Console (console.groq.com)"
+  },
+  {
+    "agent_id": "qwen3-32b",
+    "display_name": "Qwen3 32B",
+    "provider": "groq",
+    "model_id": "qwen/qwen3-32b",
+    "context_window": 131000,
+    "max_output": 8192,
+    "latency_estimate_ms": 900,
+    "pricing": {
+      "input_per_million": 0.29,
+      "output_per_million": 0.59
+    },
+    "capabilities": {
+      "code_generation": 0.75,
+      "debugging": 0.65,
+      "testing": 0.65,
+      "documentation": 0.70,
+      "architecture": 0.58,
+      "frontend": 0.65,
+      "backend": 0.72,
+      "design": 0.50,
+      "review": 0.62,
+      "refactoring": 0.70,
+      "algorithm": 0.65
+    },
+    "agentic": false,
+    "status": "available",
+    "fallback_agent": "llama-4-scout",
+    "manual_handoff_url": "https://console.groq.com",
+    "manual_handoff_name": "Groq Console (console.groq.com)"
+  },
+  {
+    "agent_id": "mistral-nemo",
+    "display_name": "Mistral Nemo",
+    "provider": "mistral",
+    "model_id": "open-mistral-nemo",
+    "context_window": 131000,
+    "max_output": 4096,
+    "latency_estimate_ms": 1500,
+    "pricing": {
+      "input_per_million": 0.02,
+      "output_per_million": 0.04
+    },
+    "capabilities": {
+      "code_generation": 0.60,
+      "debugging": 0.50,
+      "testing": 0.52,
+      "documentation": 0.62,
+      "architecture": 0.42,
+      "frontend": 0.55,
+      "backend": 0.58,
+      "design": 0.40,
+      "review": 0.50,
+      "refactoring": 0.55,
+      "algorithm": 0.45
+    },
+    "agentic": false,
+    "status": "available",
+    "fallback_agent": "llama-4-scout",
+    "manual_handoff_url": "https://chat.mistral.ai",
+    "manual_handoff_name": "Mistral (chat.mistral.ai)"
+  },
+  {
+    "agent_id": "gpt-5-nano",
+    "display_name": "GPT-5 Nano",
+    "provider": "openai",
+    "model_id": "gpt-5-nano",
+    "context_window": 400000,
+    "max_output": 16384,
+    "latency_estimate_ms": 1200,
+    "pricing": {
+      "input_per_million": 0.05,
+      "output_per_million": 0.40
+    },
+    "capabilities": {
+      "code_generation": 0.65,
+      "debugging": 0.55,
+      "testing": 0.60,
+      "documentation": 0.68,
+      "architecture": 0.48,
+      "frontend": 0.60,
+      "backend": 0.65,
+      "design": 0.50,
+      "review": 0.55,
+      "refactoring": 0.60,
+      "algorithm": 0.50
+    },
+    "agentic": false,
+    "status": "available",
+    "fallback_agent": "llama-4-scout",
+    "manual_handoff_url": "https://chatgpt.com",
+    "manual_handoff_name": "ChatGPT (chatgpt.com)"
+  }
+]

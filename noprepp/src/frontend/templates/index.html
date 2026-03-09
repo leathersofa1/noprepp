@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOPREPP</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">NO<span>PREPP</span></div>
+    <div class="header-actions">
+      <a href="/onboarding" class="header-link">Tips</a>
+      <a href="/calibration" class="header-link">Settings</a>
+      <span id="skillBadge" class="skill-badge beginner">Beginner</span>
+    </div>
+  </div>
+
+  <!-- Step Tracker -->
+  <div class="step-tracker">
+    <div class="step active" id="step1"></div>
+    <div class="step" id="step2"></div>
+    <div class="step" id="step3"></div>
+    <div class="step" id="step4"></div>
+  </div>
+
+  <!-- Phase 1: User Input -->
+  <div id="phaseInput" class="section">
+    <div class="section-title">What do you want to build?</div>
+    <div class="input-area">
+      <textarea id="userInput" placeholder="Describe what you want in plain language. For example: 'I want a tool that tracks my daily expenses and shows me where my money goes each month.'"
+      ></textarea>
+      <p class="input-hint">Be as specific as you can. What should it do? Who is it for? Any preferences?</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnPlan" onclick="requestPlan()">
+          Create a Plan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 2: Brain Meta-Prompt (Manual Handoff) -->
+  <div id="phaseBrain" class="section hidden">
+    <div class="section-title">Step 1: Get a plan from the AI brain</div>
+
+    <div class="instructions" id="brainInstructions">
+      <!-- Filled by JS -->
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-header">
+        <span class="prompt-label">Copy this text:</span>
+        <button class="btn btn-copy" onclick="copyPrompt('brainPrompt')">Copy</button>
+      </div>
+      <div class="prompt-content" id="brainPrompt"></div>
+    </div>
+
+    <div class="response-area">
+      <div class="section-title">Paste the response here</div>
+      <textarea id="brainResponse" placeholder="After you get the response, select all of it, copy it, and paste it here."></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="parseBrainResponse()">
+          Read the Plan
+        </button>
+        <button class="btn btn-secondary" onclick="goBack('phaseInput')">
+          Start Over
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 3: Plan Display + Approval -->
+  <div id="phasePlan" class="section hidden">
+    <div class="section-title">Here's the plan</div>
+
+    <div id="clarificationAlert" class="alert alert-warning hidden"></div>
+    <div id="errorAlert" class="alert alert-error hidden"></div>
+
+    <div class="plan-card" id="planDisplay">
+      <div class="plan-summary" id="planSummary"></div>
+      <div id="taskList"></div>
+      <div class="cost-display">
+        <div>
+          <div class="cost-label">Estimated Cost Range</div>
+          <div class="cost-value" id="costRange"></div>
+        </div>
+      </div>
+      <div id="deploymentNote" class="deployment-note hidden"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnApprove" onclick="approvePlan()">
+        Looks good — let's build it
+      </button>
+      <button class="btn btn-secondary" onclick="goBack('phaseInput')">
+        Change my request
+      </button>
+    </div>
+  </div>
+
+  <!-- Phase 4: Task Execution (Step-by-Step Handoff) -->
+  <div id="phaseExecute" class="section hidden">
+    <div class="section-title">Building your project</div>
+
+    <div id="currentTaskCard" class="plan-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <span class="status status-active" id="taskStatus">Task 1 of N</span>
+        <span class="task-agent" id="taskAgent"></span>
+      </div>
+      <div class="task-desc" id="taskDesc" style="font-size:16px; margin-bottom:12px;"></div>
+
+      <div class="instructions" id="taskInstructions">
+        <!-- Filled by JS -->
+      </div>
+
+      <div class="prompt-box">
+        <div class="prompt-header">
+          <span class="prompt-label">Copy this text:</span>
+          <button class="btn btn-copy" onclick="copyPrompt('taskPrompt')">Copy</button>
+        </div>
+        <div class="prompt-content" id="taskPrompt"></div>
+      </div>
+
+      <div class="response-area">
+        <div class="section-title">Paste the result here</div>
+        <textarea id="taskResponse" placeholder="Paste the AI's response here."></textarea>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="submitTaskResult()">
+            Done — Next Step
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 5: Complete -->
+  <div id="phaseComplete" class="section hidden">
+    <div class="section-title">Project Complete</div>
+    <div class="plan-card">
+      <div class="plan-summary">All tasks are done.</div>
+      <div id="resultsSummary"></div>
+      <div class="btn-row" style="margin-top:20px;">
+        <button class="btn btn-primary" onclick="startNew()">
+          Build Something New
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── State ──
+let currentPlan = null;
+let currentTasks = [];
+let currentTaskIndex = 0;
+let taskResults = [];
+let userOriginalRequest = '';
+
+// ── Phase Navigation ──
+function showPhase(phaseId) {
+  document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+  document.getElementById(phaseId).classList.remove('hidden');
+
+  // Update step tracker
+  const phases = ['phaseInput', 'phaseBrain', 'phasePlan', 'phaseExecute', 'phaseComplete'];
+  const stepIndex = phases.indexOf(phaseId);
+  document.querySelectorAll('.step').forEach((s, i) => {
+    s.className = 'step';
+    if (i < stepIndex) s.classList.add('done');
+    else if (i === stepIndex) s.classList.add('active');
+  });
+}
+
+function goBack(phaseId) {
+  // If going back to input, reset state to prevent stale data
+  if (phaseId === 'phaseInput') {
+    currentPlan = null;
+    currentTasks = [];
+    currentTaskIndex = 0;
+    taskResults = [];
+    // Clear DOM elements that might hold stale data
+    document.getElementById('brainResponse').value = '';
+    document.getElementById('planSummary').textContent = '';
+    document.getElementById('taskList').innerHTML = '';
+    document.getElementById('costRange').textContent = '';
+    document.getElementById('deploymentNote').textContent = '';
+    document.getElementById('deploymentNote').classList.add('hidden');
+    document.getElementById('clarificationAlert').classList.add('hidden');
+    document.getElementById('errorAlert').classList.add('hidden');
+    document.getElementById('btnApprove').classList.remove('hidden');
+  }
+  showPhase(phaseId);
+}
+
+function startNew() {
+  currentPlan = null;
+  currentTasks = [];
+  currentTaskIndex = 0;
+  taskResults = [];
+  userOriginalRequest = '';
+  document.getElementById('userInput').value = '';
+  document.getElementById('brainResponse').value = '';
+  document.getElementById('planSummary').textContent = '';
+  document.getElementById('taskList').innerHTML = '';
+  document.getElementById('costRange').textContent = '';
+  document.getElementById('deploymentNote').textContent = '';
+  document.getElementById('deploymentNote').classList.add('hidden');
+  document.getElementById('clarificationAlert').classList.add('hidden');
+  document.getElementById('errorAlert').classList.add('hidden');
+  document.getElementById('btnApprove').classList.remove('hidden');
+  document.getElementById('resultsSummary').innerHTML = '';
+  showPhase('phaseInput');
+}
+
+// ── Step 1: Request Plan ──
+async function requestPlan() {
+  const message = document.getElementById('userInput').value.trim();
+  if (!message) return;
+  userOriginalRequest = message;
+
+  const btn = document.getElementById('btnPlan');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Preparing...';
+
+  try {
+    const res = await fetch('/api/brain/plan', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({user_message: message}),
+    });
+    const data = await res.json();
+
+    // Show meta-prompt
+    document.getElementById('brainPrompt').textContent = data.meta_prompt;
+
+    // Show instructions
+    const instrHtml = data.instructions
+      .map(line => `<div class="instruction-step">${line}</div>`)
+      .join('');
+    document.getElementById('brainInstructions').innerHTML = instrHtml;
+
+    showPhase('phaseBrain');
+  } catch (err) {
+    alert('Something went wrong. Please try again.');
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Create a Plan';
+  }
+}
+
+// ── Step 2: Parse Brain Response ──
+async function parseBrainResponse() {
+  const responseText = document.getElementById('brainResponse').value.trim();
+  if (!responseText) return;
+
+  try {
+    const res = await fetch('/api/brain/parse', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(responseText),
+    });
+    const data = await res.json();
+
+    if (!data.success) {
+      document.getElementById('errorAlert').textContent = data.error;
+      document.getElementById('errorAlert').classList.remove('hidden');
+      showPhase('phasePlan');
+      return;
+    }
+
+    if (data.needs_clarification) {
+      // Clear stale plan display from any previous scenario
+      document.getElementById('planSummary').textContent = '';
+      document.getElementById('taskList').innerHTML = '';
+      document.getElementById('costRange').textContent = '';
+      document.getElementById('deploymentNote').textContent = '';
+      document.getElementById('deploymentNote').classList.add('hidden');
+      document.getElementById('errorAlert').classList.add('hidden');
+      // Reset state so stale data can't be acted on
+      currentPlan = null;
+      currentTasks = [];
+
+      document.getElementById('clarificationAlert').textContent =
+        'The AI brain needs more information: ' + data.clarification_question;
+      document.getElementById('clarificationAlert').classList.remove('hidden');
+
+      // Hide "let's build it" button — nothing to build yet
+      document.getElementById('btnApprove').classList.add('hidden');
+      showPhase('phasePlan');
+      return;
+    }
+
+    currentPlan = data.plan;
+    currentTasks = data.plan.tasks || [];
+
+    // Display plan
+    document.getElementById('planSummary').textContent = data.plan.project_summary || '';
+    document.getElementById('errorAlert').classList.add('hidden');
+    document.getElementById('clarificationAlert').classList.add('hidden');
+    document.getElementById('btnApprove').classList.remove('hidden');
+
+    // Task list
+    const taskListHtml = currentTasks.map((t, i) => `
+      <div class="task-item">
+        <div class="task-number">${i + 1}</div>
+        <div class="task-info">
+          <div class="task-desc">${t.description}</div>
+          <div class="task-meta">
+            <span class="task-agent">${t.recommended_agent}</span>
+            · ${t.task_type}
+            ${t.reasoning ? ' · ' + t.reasoning : ''}
+          </div>
+        </div>
+      </div>
+    `).join('');
+    document.getElementById('taskList').innerHTML = taskListHtml;
+
+    // Cost
+    const costEst = data.cost_estimate || {};
+    const low = (costEst.total_low || 0).toFixed(4);
+    const high = (costEst.total_high || 0).toFixed(4);
+    document.getElementById('costRange').textContent = `$${low} — $${high}`;
+
+    // Deployment note
+    if (data.plan.deployment_note) {
+      document.getElementById('deploymentNote').textContent = data.plan.deployment_note;
+      document.getElementById('deploymentNote').classList.remove('hidden');
+    } else {
+      document.getElementById('deploymentNote').classList.add('hidden');
+    }
+
+    showPhase('phasePlan');
+  } catch (err) {
+    alert('Could not read the response. Please check that you pasted the full text.');
+    console.error(err);
+  }
+}
+
+// ── Step 3: Approve & Execute ──
+async function approvePlan() {
+  if (!currentTasks.length) return;
+
+  currentTaskIndex = 0;
+  taskResults = [];
+  await loadCurrentTask();
+  showPhase('phaseExecute');
+}
+
+async function loadCurrentTask() {
+  const task = currentTasks[currentTaskIndex];
+  if (!task) return;
+
+  document.getElementById('taskStatus').textContent =
+    `Task ${currentTaskIndex + 1} of ${currentTasks.length}`;
+  document.getElementById('taskAgent').textContent = task.recommended_agent;
+  document.getElementById('taskDesc').textContent = task.description;
+
+  // Get task prompt from backend
+  try {
+    const prevContext = taskResults.map((r, i) =>
+      `Task ${i+1} (${currentTasks[i]?.description || 'Unknown'}) result:\n${r.substring(0, 2000)}`
+    ).join('\n\n');
+
+    // Build plan summary so the sub-agent knows the full picture
+    const planSummaryParts = [];
+    if (currentPlan?.project_summary) {
+      planSummaryParts.push('Project: ' + currentPlan.project_summary);
+    }
+    planSummaryParts.push('Tasks in this project:');
+    currentTasks.forEach((t, i) => {
+      const marker = i === currentTaskIndex ? ' ← YOU ARE HERE' : '';
+      planSummaryParts.push(`  ${i+1}. [${t.task_type}] ${t.description} (agent: ${t.recommended_agent})${marker}`);
+    });
+    if (currentPlan?.deployment_note) {
+      planSummaryParts.push('Deployment note: ' + currentPlan.deployment_note);
+    }
+    const planSummary = planSummaryParts.join('\n');
+
+    const res = await fetch('/api/brain/task-prompt', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        task_description: task.description,
+        task_type: task.task_type,
+        agent_id: task.recommended_agent,
+        task_context: prevContext,
+        user_original_request: userOriginalRequest,
+        plan_summary: planSummary,
+      }),
+    });
+    const data = await res.json();
+
+    document.getElementById('taskPrompt').textContent = data.prompt;
+
+    const instrHtml = data.instructions
+      .map(line => `<div class="instruction-step">${line}</div>`)
+      .join('');
+    document.getElementById('taskInstructions').innerHTML = instrHtml;
+  } catch (err) {
+    console.error(err);
+    document.getElementById('taskPrompt').textContent =
+      'Error generating prompt. Task: ' + task.description;
+  }
+
+  document.getElementById('taskResponse').value = '';
+}
+
+async function submitTaskResult() {
+  const result = document.getElementById('taskResponse').value.trim();
+  if (!result) return;
+
+  taskResults.push(result);
+  currentTaskIndex++;
+
+  if (currentTaskIndex < currentTasks.length) {
+    await loadCurrentTask();
+  } else {
+    // All tasks done
+    const summaryHtml = taskResults.map((r, i) => `
+      <div class="task-item">
+        <div class="task-number" style="background:rgba(34,197,94,0.15); color:#4ade80;">${i + 1}</div>
+        <div class="task-info">
+          <div class="task-desc">${currentTasks[i]?.description || 'Task ' + (i+1)}</div>
+          <div class="task-meta" style="margin-top:8px;">
+            <details>
+              <summary style="cursor:pointer; color:var(--accent-light);">View result</summary>
+              <pre style="white-space:pre-wrap; font-size:12px; margin-top:8px; color:var(--text-muted);">${escapeHtml(r.substring(0, 1000))}${r.length > 1000 ? '...' : ''}</pre>
+            </details>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    document.getElementById('resultsSummary').innerHTML = summaryHtml;
+    showPhase('phaseComplete');
+  }
+}
+
+// ── Utilities ──
+function copyPrompt(elementId) {
+  const text = document.getElementById(elementId).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    const original = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = original, 1500);
+  });
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+</script>
+</body>
+</html>
